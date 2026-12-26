@@ -18,7 +18,9 @@ pub fn contrast(a: u32, b: u32) -> f32 { let (x, y) = (light(a), light(b)); (x.m
 impl Theme {
     pub fn now() -> Theme {
         let dark = Key::open(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", false).and_then(|k| k.number("AppsUseLightTheme")) == Some(0);
-        let accent = Key::open(HKCU, r"Software\Microsoft\Windows\DWM", false).and_then(|k| k.number("AccentColor")).unwrap_or(0xD47800) & 0xFFFFFF;
+        // What Windows' own menus and buttons use. The title bar colour next to it can be an old one.
+        let from = |path, name| Key::open(HKCU, path, false).and_then(|k| k.number(name));
+        let accent = from(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent", "AccentColorMenu").or_else(|| from(r"Software\Microsoft\Windows\DWM", "AccentColor")).unwrap_or(0xD47800) & 0xFFFFFF;
         Theme::new(dark, accent)
     }
     pub fn new(dark: bool, accent: u32) -> Theme {

@@ -20,6 +20,14 @@ pub type WNDPROC = unsafe extern "system" fn(H, u32, usize, isize) -> isize;
 #[repr(C)] #[derive(Default)] pub struct POWER { pub plugged: u8, pub flag: u8, pub percent: u8, pub saver: u8, pub left: u32, pub full: u32 }
 #[repr(C)] #[derive(Default)] pub struct MONITORINFO { pub size: u32, pub all: RECT, pub work: RECT, pub flags: u32 }
 
+#[repr(C)] pub struct TRACKMOUSEEVENT { pub size: u32, pub flags: u32, pub h: H, pub time: u32 }
+#[repr(C)] pub struct NMHDR { pub from: H, pub id: usize, pub code: i32 }
+#[repr(C)] pub struct NMLISTVIEW { pub hdr: NMHDR, pub item: i32, pub sub: i32, pub new: u32, pub old: u32, pub changed: u32, pub at: POINT, pub param: isize }
+#[repr(C)] pub struct LVITEM { pub mask: u32, pub item: i32, pub sub: i32, pub state: u32, pub state_mask: u32, pub text: *mut u16, pub text_max: i32, pub image: i32, pub param: isize, pub indent: i32, pub group: i32, pub columns: u32, pub cols: Ptr, pub fmt: Ptr, pub group_index: i32 }
+#[repr(C)] pub struct NMLVDISPINFO { pub hdr: NMHDR, pub item: LVITEM }
+#[repr(C)] pub struct NMCUSTOMDRAW { pub hdr: NMHDR, pub stage: u32, pub dc: H, pub rc: RECT, pub item: usize, pub state: u32, pub param: isize }
+#[repr(C)] pub struct CHOOSECOLOR { pub size: u32, pub h: H, pub inst: H, pub colour: u32, pub own: *mut u32, pub flags: u32, pub data: isize, pub hook: Ptr, pub name: *const u16 }
+
 macro_rules! dll { ($lib:literal { $($f:item)* }) => { #[link(name = $lib)] extern "system" { $($f)* } } }
 
 dll!("kernel32" {
@@ -35,6 +43,7 @@ dll!("kernel32" {
     pub fn GetLocalTime(t: *mut SYSTEMTIME);
     pub fn GetDateFormatEx(l: *const u16, f: u32, t: *const SYSTEMTIME, p: *const u16, o: *mut u16, n: i32, c: *const u16) -> i32;
     pub fn GetTimeFormatEx(l: *const u16, f: u32, t: *const SYSTEMTIME, p: *const u16, o: *mut u16, n: i32) -> i32;
+    pub fn TzSpecificLocalTimeToSystemTime(z: Ptr, l: *const SYSTEMTIME, u: *mut SYSTEMTIME) -> i32;
     pub fn GetLocaleInfoEx(l: *const u16, t: u32, o: *mut u32, n: i32) -> i32;
     pub fn GetSystemPowerStatus(p: *mut POWER) -> i32;
     pub fn GetDiskFreeSpaceExW(p: *const u16, a: *mut u64, t: *mut u64, f: *mut u64) -> i32;
@@ -97,7 +106,31 @@ dll!("user32" {
     pub fn GetWindowThreadProcessId(h: H, pid: *mut u32) -> u32;
     pub fn SetTimer(h: H, id: usize, ms: u32, f: Ptr) -> usize;
 });
+dll!("user32" {
+    pub fn UpdateLayeredWindow(h: H, dst: H, pos: *const POINT, size: *const POINT, src: H, from: *const POINT, key: u32, blend: *const [u8; 4], f: u32) -> i32;
+    pub fn SetWinEventHook(a: u32, b: u32, m: H, f: unsafe extern "system" fn(H, u32, H, i32, i32, u32, u32), p: u32, t: u32, k: u32) -> H;
+    pub fn UnhookWinEvent(h: H) -> i32;
+    pub fn RegisterPowerSettingNotification(h: H, id: *const [u8; 16], f: u32) -> H;
+    pub fn UnregisterPowerSettingNotification(h: H) -> i32;
+    pub fn GetDC(h: H) -> H;
+    pub fn ReleaseDC(h: H, dc: H) -> i32;
+    pub fn HideCaret(h: H) -> i32;
+    pub fn ShowCaret(h: H) -> i32;
+    pub fn IsChild(p: H, h: H) -> i32;
+    pub fn IsIconic(h: H) -> i32;
+    pub fn WindowFromPoint(p: POINT) -> H;
+    pub fn ScreenToClient(h: H, p: *mut POINT) -> i32;
+    pub fn TrackMouseEvent(t: *mut TRACKMOUSEEVENT) -> i32;
+    pub fn MonitorFromWindow(h: H, f: u32) -> H;
+    pub fn GetForegroundWindow() -> H;
+    pub fn GetWindow(h: H, k: u32) -> H;
+    pub fn GetClassNameW(h: H, s: *mut u16, n: i32) -> i32;
+    pub fn GetWindowLongW(h: H, i: i32) -> i32;
+    pub fn SetWindowLongW(h: H, i: i32, v: i32) -> i32;
+});
+dll!("comctl32" { pub fn InitCommonControlsEx(p: *const [u32; 2]) -> i32; });
 dll!("gdi32" {
+    pub fn CreateDIBSection(dc: H, i: *const [i32; 11], u: u32, bits: *mut Ptr, s: H, o: u32) -> H;
     pub fn CreateFontW(h: i32, w: i32, e: i32, o: i32, wt: i32, i: u32, u: u32, s: u32, cs: u32, op: u32, cp: u32, q: u32, pf: u32, n: *const u16) -> H;
     pub fn CreateSolidBrush(c: u32) -> H;
     pub fn SelectObject(dc: H, o: H) -> H;

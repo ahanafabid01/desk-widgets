@@ -38,7 +38,7 @@ WizardSmallImageFile=tools\setup-icon.png
 WizardSmallImageFileDynamicDark=tools\setup-icon.png
 
 [Messages]
-WelcomeLabel2=This will install [name/ver] on your computer.%n%nDesk Widgets is a panel with a calendar, weather, your PC, a to-do list and notes. It can take the place of Windows Widgets.
+WelcomeLabel2=This will install [name/ver] on your computer.%n%nDesk Widgets puts a clock with 360 designs on your desktop, and has a panel with a calendar, weather, your PC, a to-do list and notes. It can take the place of Windows Widgets.%n%nIt also takes the place of Desk Clock and keeps your clock's settings.
 FinishedLabel=Desk Widgets is installed. Open it with its icon next to the clock, or from the Start menu.%n%nTo remove it, go to Settings > Apps > Installed apps.
 
 [Tasks]
@@ -50,7 +50,7 @@ Name: desktop; Description: "Create a desktop shortcut"; GroupDescription: "Othe
 Source: "DeskWidgets.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Desk Widgets"; Filename: "{app}\DeskWidgets.exe"; Comment: "Calendar, weather, to-do list and notes"
+Name: "{autoprograms}\Desk Widgets"; Filename: "{app}\DeskWidgets.exe"; Comment: "Desktop clock, calendar, weather, to-do list and notes"
 Name: "{autodesktop}\Desk Widgets"; Filename: "{app}\DeskWidgets.exe"; Tasks: desktop
 
 [Registry]

@@ -1,6 +1,6 @@
 [package]
 name = "DeskWidgets"
-version = "1.0.0"
+version = "2.0.0"
 edition = "2021"
 description = "A light, private widgets panel for Windows"
 

@@ -1,9 +1,9 @@
 // What each widget looks like, and where it goes.
-use crate::{app, dates, draw::*, px, weather, win::*};
+use crate::{app, clock, dates, draw::*, kit::{Time, Wear}, px, weather, win::*};
 
 /// Name and height of every widget. The numbers are kept in the settings, so only ever add at the end.
-pub const CARDS: [(&str, i32); 5] = [("Calendar", 320), ("Weather", 320), ("This PC", 176), ("To do", 364), ("Notes", 176)];
-pub const CALENDAR: usize = 0; pub const WEATHER: usize = 1; pub const PC: usize = 2; pub const TODO: usize = 3; pub const NOTES: usize = 4;
+pub const CARDS: [(&str, i32); 6] = [("Calendar", 320), ("Weather", 320), ("This PC", 176), ("To do", 364), ("Notes", 176), ("Clock", 176)];
+pub const CALENDAR: usize = 0; pub const WEATHER: usize = 1; pub const PC: usize = 2; pub const TODO: usize = 3; pub const NOTES: usize = 4; pub const CLOCK: usize = 5;
 pub const WIDTH: i32 = 336; pub const GAP: i32 = 12; pub const EDGE: i32 = 16; pub const HEAD: i32 = 60;
 
 /// Puts each widget in the shorter column. Returns places at 100% scale and the total height.
@@ -29,8 +29,8 @@ pub fn draw(dc: H, i: usize, r: RECT) {
         WEATHER => a.place.as_ref().map_or("Weather".into(), |p| p.name.clone()),
         _ => CARDS[i].0.into(),
     };
-    text(dc, &title, sub(r, 16, 8, if i == CALENDAR { 190 } else { 230 }, 32), a.bold, t.ink, LEFT);
-    match i { CALENDAR => calendar(dc, r), WEATHER => sky_card(dc, r), PC => pc(dc, r), TODO => {
+    text(dc, &title, sub(r, 16, 8, match i { CALENDAR => 190, CLOCK => 160, _ => 230 }, 32), a.bold, t.ink, LEFT);
+    match i { CALENDAR => calendar(dc, r), WEATHER => sky_card(dc, r), PC => pc(dc, r), CLOCK => { clock::picture(dc, sub(r, 16, 44, 304, 116), &Wear { motion: false, ..clock::clock().wear.clone() }, &a.fonts, px(96), Time::now()); } TODO => {
         let left = a.todo.iter().filter(|t| !t.0).count();
         if !a.todo.is_empty() { text(dc, &if left == 0 { "All done".into() } else { format!("{left} left") }, sub(r, 180, 8, 108, 32), a.small, t.dim, RIGHT); }
         field(dc, sub(r, 12, 44, 312, 34));
@@ -197,7 +197,7 @@ mod tests {
     use super::*;
     #[test] fn widgets_never_overlap() {
         assert_eq!(flow(&[0, 1, 2, 3, 4], 2).1, 60 + 320 + 12 + 364 + 16);
-        for order in [vec![], vec![4], vec![0, 1, 2, 3, 4], vec![4, 3, 2, 1, 0], vec![3, 0, 4]] { for columns in 1..4 {
+        for order in [vec![], vec![4], vec![5, 0, 1, 2, 3, 4], vec![0, 1, 2, 3, 4], vec![4, 3, 2, 1, 0], vec![3, 0, 4]] { for columns in 1..4 {
             let (at, h) = flow(&order, columns);
             assert_eq!(at.len(), order.len());
             for (i, a) in at.iter().enumerate() { assert!(a.1.b + EDGE <= h); for b in &at[..i] { assert!(a.1.l >= b.1.r || b.1.l >= a.1.r || a.1.t >= b.1.b || b.1.t >= a.1.b); } }

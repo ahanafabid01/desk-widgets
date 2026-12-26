@@ -2,27 +2,34 @@
 
 # Desk Widgets
 
-**A light, private widgets panel for Windows that can take the place of the built-in one.**
+**A desktop clock with 360 designs and a light, private widgets panel that can take the place of the one in Windows.**
 
 [![Build](https://github.com/ahanafabid01/desk-widgets/actions/workflows/build.yml/badge.svg)](https://github.com/ahanafabid01/desk-widgets/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/ahanafabid01/desk-widgets)](https://github.com/ahanafabid01/desk-widgets/releases/latest)
 
 [**Download the latest version**](https://github.com/ahanafabid01/desk-widgets/releases/latest) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/ahanafabid01/desk-widgets/issues)
 
-![The panel with a calendar, the weather, the PC's status, a to-do list and notes](docs/images/panel.png)
+![The window with every clock design, next to a live preview and all options](docs/images/designs.png)
 
 </div>
 
 ## Features
 
+- **Desktop clock:** 360 designs in 13 kinds, from plain digits to a moon base. Change colours, font, animation and transparency. Drag it anywhere,
+  stretch it by its edges, lock it in place or keep it on top.
 - **Calendar:** any month, with weeks that start on your region's first day.
 - **Weather:** now, the next 24 hours and five days, for any city.
 - **This PC:** CPU, memory, free space and battery.
 - **To do and Notes:** saved as plain text files on your PC.
 - **Your choice:** show, hide and reorder widgets.
 - **Replaces Windows Widgets:** if you want, Win+W opens this panel instead.
-- **Light on your PC:** one 0.4 MB program that uses about 1 MB of memory and no CPU while the panel is closed.
+- **Light on your PC:** one 1 MB program. It uses about 1 MB of memory and no CPU while the clock is off and the panel is closed, and 1 to 2 MB
+  with the clock on the desktop. The clock stops when the screen is off.
 - **Private:** no news, no adverts, no account, no telemetry. Only the weather uses the internet, and only after you pick a city.
+
+![The panel with the clock, weather, calendar, the PC's status, a to-do list and notes](docs/images/panel.png)
+
+Light and dark follow Windows:
 
 ![The same panel in light mode](docs/images/light.png)
 
@@ -51,6 +58,14 @@ Prefer not to install? Download `DeskWidgets.exe` and run it from any folder.
 | Choose widgets and settings | The gear in the panel, or right-click the icon |
 | Reorder widgets, change city or units | The three dots on a widget |
 | Tick or remove a to-do | Click it or its cross, or press Space or Del |
+| Put the clock on the desktop | The palette on the Clock widget, then **On the desktop** |
+| Move or resize the clock | Drag it, or drag an edge or corner. A corner keeps its shape |
+| Change the clock | Right-click it. If it is locked, right-click the icon next to the system clock |
+
+## Coming from Desk Clock
+
+Desk Widgets 2.0 replaces [Desk Clock](https://github.com/ahanafabid01/desk-clock). The first start takes over your design, colours, size and place,
+and offers to remove the old app.
 
 ## Replace Windows Widgets
 
@@ -83,9 +98,11 @@ This runs the tests and creates `DeskWidgets.exe` and `DeskWidgetsSetup.exe`.
 | Path | Contents |
 |---|---|
 | [`src/main.rs`](src/main.rs) | The panel, tray icon, Win+W and settings |
+| [`src/clock.rs`](src/clock.rs), [`src/gallery.rs`](src/gallery.rs) | The clock on the desktop and the window with its designs and options |
+| [`src/designs/`](src/designs), [`src/kit.rs`](src/kit.rs) | The 360 designs and the tools they are drawn with |
 | [`src/cards.rs`](src/cards.rs), [`src/draw.rs`](src/draw.rs) | The widgets and drawing |
 | [`src/weather.rs`](src/weather.rs), [`src/dates.rs`](src/dates.rs) | Weather and calendar |
 | [`src/replace.rs`](src/replace.rs) | Switches Windows Widgets off and back on |
-| [`src/win.rs`](src/win.rs) | The parts of the Windows API in use |
+| [`src/win.rs`](src/win.rs), [`src/gdip.rs`](src/gdip.rs) | The parts of Windows' API and of its drawing library in use |
 | [`tools/setup.iss`](tools/setup.iss) | The installer |
 | [`packaging/`](packaging) | Package definition |

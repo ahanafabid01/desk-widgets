@@ -4,11 +4,11 @@
     <id>DeskWidgets</id>
     <version>$version$</version>
     <authors>ahanafabid01</authors>
-    <description>Desk Widgets, a light, private widgets panel for Windows that can take the place of the built-in one. The installer and the portable app are in the tools folder.</description>
+    <description>Desk Widgets, a desktop clock with 360 designs and a light, private widgets panel for Windows that can take the place of the built-in one. The installer and the portable app are in the tools folder.</description>
     <readme>README.md</readme>
     <projectUrl>https://github.com/ahanafabid01/desk-widgets</projectUrl>
     <repository type="git" url="https://github.com/ahanafabid01/desk-widgets.git" />
-    <tags>windows widgets desktop rust</tags>
+    <tags>windows widgets clock desktop rust</tags>
   </metadata>
   <files>
     <file src="..\DeskWidgetsSetup.exe" target="tools" />

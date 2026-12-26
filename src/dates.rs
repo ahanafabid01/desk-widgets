@@ -26,6 +26,10 @@ pub fn add_months(y: i32, m: u32, by: i32) -> (i32, u32) { let n = y * 12 + m as
 pub fn now() -> SYSTEMTIME { let mut t = SYSTEMTIME::default(); unsafe { GetLocalTime(&mut t); } t }
 pub fn first_day() -> u32 { let mut n = 0; unsafe { GetLocaleInfoEx(null(), 0x2000_100C, &mut n, 2); } n.min(6) }
 /// `flags`: 2 the long date, 8 month and year, 0 the given picture.
+/// Whether this country's clocks go to 24.
+pub fn uses_24_hours() -> bool { let mut n = 0; unsafe { GetLocaleInfoEx(null(), 0x2000_0023, &mut n, 2); } n == 1 }
+/// How this country writes a month and a day.
+pub fn month_day() -> String { let mut b = [0u16; 80]; unsafe { GetLocaleInfoEx(null(), 0x78, b.as_mut_ptr() as *mut u32, 80); } narrow(&b) }
 pub fn text(n: i64, flags: u32, picture: &str) -> String {
     let (y, m, d) = date(n);
     let (t, p, mut b) = (SYSTEMTIME { y: y as u16, m: m as u16, d: d as u16, ..Default::default() }, wide(picture), [0u16; 96]);
